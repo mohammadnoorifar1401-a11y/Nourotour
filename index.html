@@ -1259,7 +1259,7 @@ option{background:#17191e}
           <div class="full-date" id="fullGregorianDate">—</div>
         </article>
         <article class="live-card">
-          <div class="live-card-head"><h3>آب‌وهوای مقصدها</h3><span>میانگین آذر</span></div>
+          <div class="live-card-head"><h3>آب‌وهوای مقصدها</h3><span id="weatherBadge">میانگین آذر</span></div>
           <div class="weather-row" id="weatherList"></div>
           <small class="data-note" id="weatherNote">میانگین بلندمدت آذر (نرمال اقلیمی)؛ پیش‌بینی روزانه در نسخهٔ عملیاتی به API هواشناسی متصل می‌شود.</small>
         </article>
@@ -2441,12 +2441,14 @@ document.addEventListener("DOMContentLoaded", () => {
     fxAsOf: "2026-12-08",
     fxSource: "دستی",
     rates: [
-      { name: "دلار آمریکا", value: "۲۹۵,۰۰۰", num: 295000, change: "کاهش ۰٫۵٪ نسبت به دیروز" },
-      { name: "یورو", value: "۳۲۱,۷۰۰", num: 321700, change: "کاهش ۰٫۶٪ نسبت به دیروز" },
-      { name: "درهم امارات", value: "۸۰,۷۰۰", num: 80700, change: "کاهش ۰٫۵٪ نسبت به دیروز" },
-      { name: "لیر ترکیه", value: "۵,۹۰۰", num: 5900, change: "کاهش ۰٫۵٪ نسبت به دیروز" },
-      { name: "پوند انگلیس", value: "۳۸۲,۰۰۰", num: 382000, change: "کاهش ۰٫۶٪ نسبت به دیروز" },
-      { name: "دلار کانادا", value: "۲۰۸,۰۰۰", num: 208000, change: "کاهش ۰٫۵٪ نسبت به دیروز" }
+      // change خالی است چون درصد واقعی تغییر روزانه فقط از API می‌آید؛
+      // عدد ثابت (مثل «کاهش ۰٫۵٪») بعد از چند روز دروغ می‌شود.
+      { name: "دلار آمریکا", value: "۲۹۵,۰۰۰", num: 295000, change: "" },
+      { name: "یورو", value: "۳۲۱,۷۰۰", num: 321700, change: "" },
+      { name: "درهم امارات", value: "۸۰,۷۰۰", num: 80700, change: "" },
+      { name: "لیر ترکیه", value: "۵,۹۰۰", num: 5900, change: "" },
+      { name: "پوند انگلیس", value: "۳۸۲,۰۰۰", num: 382000, change: "" },
+      { name: "دلار کانادا", value: "۲۰۸,۰۰۰", num: 208000, change: "" }
     ],
 
     tips: [
@@ -3346,10 +3348,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const irr = safeNumber(perUsd.irr);
       if (!irr) throw new Error("نرخ IRR در پاسخ نبود");
 
+      // مقایسه با نرخ ذخیره‌شدهٔ قبلی تا درصد تغییر «واقعی» باشد، نه عدد ثابت
+      const previous = cache && cache.irrPerUsd > 0 ? cache.irrPerUsd : 0;
+      const dailyChangePct = previous ? ((irr - previous) / previous) * 100 : 0;
+
       const fx = {
         at: Date.now(),
         date: data.date || "",
         irrPerUsd: irr,
+        prevIrrPerUsd: previous,
+        changePct: dailyChangePct,
         // تومان به ازای دلار (نرخ رسمی تبديل‌شده)
         officialToman: irr / 10,
         aud: safeNumber(perUsd.aud, 1.52),
@@ -3372,6 +3380,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /** اعمال نرخ تازه روی siteData و بازرندر */
   function applyFx(fx) {
+    // تاریخ دادهٔ منبع (fx.date) مربوط به دیروز است چون API نرخ روز گذشته را می‌دهد؛
+    // چیزی که برای بازدیدکننده مهم است «زمان دریافت ما» است.
+    $fxState.fetchedAt = fx.at || Date.now();
     const baseline = safeNumber(siteData.fxBaselineIrr, 0);
     const divisor = safeNumber(siteData.fxAutoDivisor, 10) || 10;
     const baseUsd = safeNumber(siteData.fxBaseUsd, 295000);
@@ -3392,16 +3403,23 @@ document.addEventListener("DOMContentLoaded", () => {
     $fxState.tourFactor = clamped;
 
     // نرخ ارز نمایشی: با همان نسبت به‌روز می‌شود
+    const pct = safeNumber(fx.changePct, 0);
+    const changeText = Math.abs(pct) < 0.05
+      ? "بدون تغییر نسبت به آخرین دریافت"
+      : `${pct > 0 ? "افزایش" : "کاهش"} ${faDigits(Math.abs(pct).toFixed(1))}٪ نسبت به آخرین دریافت`;
+
     siteData.rates = (siteData.rates || []).map(rate => {
       if (!rate.num) return rate;
       const newNum = Math.round(rate.num * factor);
       return {
         ...rate,
         num: newNum,
-        value: faNumber(newNum)
+        value: faNumber(newNum),
+        change: fx.prevIrrPerUsd ? changeText : ""
       };
     });
-    siteData.ratesAsOf = fx.date || siteData.ratesAsOf;
+    siteData.ratesAsOf = new Date($fxState.fetchedAt).toISOString().slice(0, 10);
+    siteData.ratesSourceDate = fx.date || "";
 
     // قیمت خودکار تورها
     siteData.tours = (siteData.tours || []).map(tour => {
@@ -3511,21 +3529,46 @@ document.addEventListener("DOMContentLoaded", () => {
     return changed;
   }
 
-  /** خط وضعیت «آخرین به‌روزرسانی» زیر کارت‌ها */
+  /** ساعت و دقیقهٔ فارسی از یک timestamp */
+  function faTimeShort(timestamp) {
+    if (!timestamp) return "";
+    try {
+      return new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit" }).format(new Date(timestamp));
+    } catch {
+      return "";
+    }
+  }
+
+  /**
+   * خط وضعیت «آخرین به‌روزرسانی» زیر کارت‌ها.
+   * پیام باید به بازدیدکننده بگوید داده زنده است یا ثابت — نه فقط یک تاریخ مبهم.
+   */
   function updateDataFreshness() {
+    const weatherBadge = $("#weatherBadge");
     const weatherNote = $("#weatherNote");
+    const isLiveWeather = Boolean($fxState.weatherAt);
+
+    if (weatherBadge) {
+      weatherBadge.textContent = isLiveWeather ? "زنده" : "میانگین آذر";
+    }
+
     if (weatherNote) {
-      const when = $fxState.weatherAt ? faDateTime(new Date($fxState.weatherAt).toISOString()) : "";
-      weatherNote.textContent = when
-        ? `دادهٔ زندهٔ هواشناسی — آخرین به‌روزرسانی ${when}`
-        : siteData.weatherNote || "";
+      const when = isLiveWeather ? faTimeShort($fxState.weatherAt) : "";
+      weatherNote.textContent = isLiveWeather
+        ? `آب‌وهوای زنده — آخرین به‌روزرسانی امروز ساعت ${when}`
+        : "آب‌وهوای زنده در دسترس نیست؛ میانگین بلندمدت آذر نمایش داده می‌شود.";
     }
 
     const rateNote = $("#rateNote");
     if (rateNote) {
-      rateNote.textContent = $fxState.source === "API"
-        ? `نرخ لحظه‌ای از API ارز — تاریخ داده ${siteData.ratesAsOf}. مبنای تسویه نیست.`
-        : "نرخ ذخیره‌شده (اتصال API برقرار نشد). مبنای تسویه نیست.";
+      if ($fxState.source === "API") {
+        const when = faTimeShort($fxState.fetchedAt);
+        rateNote.textContent =
+          `نرخ ارز زنده از API — دریافت امروز ساعت ${when}. مبنای تسویه و معامله نیست.`;
+      } else {
+        rateNote.textContent =
+          "اتصال به API ارز برقرار نشد؛ آخرین نرخ‌های معتبر نمایش داده می‌شود. مبنای تسویه نیست.";
+      }
     }
   }
 
@@ -3563,14 +3606,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const rateUpdate = $("#rateUpdate");
     if (rateUpdate) {
-      rateUpdate.textContent = siteData.ratesAsOf ? `به‌روزرسانی ${formatDate(siteData.ratesAsOf)}` : "به‌روزرسانی امروز";
+      const when = faTimeShort($fxState.fetchedAt);
+      rateUpdate.textContent = $fxState.source === "API" && when
+        ? `زنده · ${when}`
+        : (siteData.ratesAsOf ? `به‌روزرسانی ${formatDate(siteData.ratesAsOf)}` : "به‌روزرسانی امروز");
     }
 
     $("#rateList").innerHTML = siteData.rates.map(item => `
       <div class="rate-item">
         <div>
           <strong>${escapeHTML(item.name)}</strong>
-          <span class="rate-change" style="display:block">${escapeHTML(item.change)}</span>
+          ${item.change ? `<span class="rate-change" style="display:block">${escapeHTML(item.change)}</span>` : ""}
         </div>
         <strong>${escapeHTML(item.value)} <small style="font-size:.62rem;color:var(--muted)">تومان</small></strong>
       </div>
