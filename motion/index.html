@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- به سایت اصلی می‌گوییم بازدیدکننده از این صفحه آمده؛ آن‌جا اینتروی تکراری نشان داده نشود -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="نوروتور — سفر فراتر از انتظار. روایت سینمایی تورهای اختصاصی داخلی و خارجی، پرواز، هتل و خدمات ویزا.">
 <meta name="theme-color" content="#08090b">
 <meta name="color-scheme" content="dark">
@@ -350,6 +352,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   margin-top:34px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
 }
 .hero-cta .btn{min-height:52px;padding:0 26px;font-size:.85rem;border-radius:14px}
+.hero-hint{
+  margin-top:18px;color:rgba(250,247,239,.72);
+  font-size:.76rem;line-height:1.85;
+  letter-spacing:.01em;
+  text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 30px rgba(0,0,0,.55);
+}
 
 .hero-stats{
   margin-top:52px;width:100%;
@@ -880,9 +888,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 @media (max-width:720px){
   :root{--header:64px}
-  .header-back{display:none}
-  .header-actions .btn-gold{min-height:40px;padding:0 14px;font-size:.74rem;border-radius:11px}
-  .header-actions .btn-gold .icon{width:15px;height:15px}
+  /* دکمهٔ ورود به سایت باید همیشه دیده شود — همان دکمه‌ای که کاربر دنبالش است */
+  .header-actions{gap:7px}
+  .header-enter{min-height:40px;padding:0 13px;font-size:.72rem;border-radius:11px;white-space:nowrap}
+  .header-enter .icon{width:14px;height:14px}
+  /* مشاوره در هدِر حذف می‌شود؛ همان دکمه در منو و در CTA هست */
+  .header-consult{display:none}
+  .menu-btn{width:40px;height:40px}
   .hero{min-height:auto;padding-block:calc(var(--header) + 40px) 62px}
   .hero-inner{padding-block-start:8px}
   .hero-stats{grid-template-columns:1fr 1fr;margin-top:38px}
@@ -971,8 +983,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     </nav>
 
     <div class="header-actions">
-      <a class="btn btn-outline header-back" href="../index.html">صفحهٔ اصلی</a>
-      <a class="btn btn-gold" data-brand-whatsapp href="https://wa.me/989960676526" target="_blank" rel="noopener">
+      <a class="btn btn-gold header-enter" href="../index.html">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+        <span>ورود به سایت</span>
+      </a>
+      <a class="btn btn-outline header-consult" data-brand-whatsapp href="https://wa.me/989960676526" target="_blank" rel="noopener">
         <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>
         مشاوره
       </a>
@@ -1002,10 +1017,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <a href="#contact"><span>تماس</span><span>۰۵</span></a>
   </nav>
   <div class="mobile-menu-foot">
-    <a class="btn btn-gold" data-brand-whatsapp href="https://wa.me/989960676526" target="_blank" rel="noopener">
+    <a class="btn btn-gold" href="../index.html">
+      <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>ورود به سایت اصلی
+    </a>
+    <a class="btn btn-ghost" data-brand-whatsapp href="https://wa.me/989960676526" target="_blank" rel="noopener">
       <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>مشاورهٔ رایگان در واتساپ
     </a>
-    <a class="btn btn-ghost" href="../index.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>رفتن به صفحهٔ اصلی</a>
   </div>
 </div>
 
@@ -1035,7 +1052,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <span class="sub">نوروتور — سفر فراتر از انتظار</span>
       </div>
 
-      <span class="chip"><span class="dot"></span>تجربهٔ سفر، ساخته‌شده برای شما</span>
+      <span class="chip"><span class="dot"></span>خوش آمدید — این یک شروع است</span>
 
       <h1>جهان را با <em>نوروتور</em><br>متفاوت تجربه کنید</h1>
 
@@ -1045,15 +1062,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       </p>
 
       <div class="hero-cta">
-        <a class="btn btn-gold" href="#tours">
-          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-          مشاهدهٔ تورها
+        <a class="btn btn-gold hero-enter-main" href="../index.html">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          ورود به سایت اصلی
         </a>
-        <a class="btn btn-outline" data-brand-whatsapp href="https://wa.me/989960676526" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#i-headset"></use></svg>
-          مشاورهٔ رایگان سفر
+        <a class="btn btn-outline" href="#tours">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          کمی از ما ببینید
         </a>
       </div>
+
+      <p class="hero-hint">همهٔ تورها، قیمت‌های زنده و فرم مشاوره در سایت اصلی نوروتور است.</p>
 
       <div class="hero-stats">
         <div class="hero-stat"><b data-count="12" data-suffix="+ سال">۰</b><span>تجربهٔ تخصصی</span></div>

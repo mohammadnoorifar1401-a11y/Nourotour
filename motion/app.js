@@ -269,9 +269,18 @@
     setText($("#quoteName"), D.testimonial.name);
     setText($("#quoteTrip"), D.testimonial.trip);
 
-    // CTA
+    // CTA پایانی — ورودی سایت اصلی
+    const ctaEyebrow = $(".final-cta .eyebrow");
+    if (ctaEyebrow && D.cta.eyebrow) setText(ctaEyebrow, D.cta.eyebrow);
     setText($("#ctaTitle"), D.cta.title);
     setText($("#ctaText"), D.cta.text);
+
+    const ctaPrimary = $("#ctaPrimary");
+    if (ctaPrimary && D.cta.primary) {
+      ctaPrimary.href = D.cta.primary.href;
+      const label = $("span", ctaPrimary);
+      if (label) setText(label, D.cta.primary.label);
+    }
 
     // فوتر: سال شمسی
     setText($("#footerYear"),
@@ -483,9 +492,24 @@
     setInterval(loadWeather, 30 * 60 * 1000);   // هر ۳۰ دقیقه
   }
 
+  /* ═══════════ ⑨ خروج به سایت اصلی — بدون اینتروی تکراری ═══════════
+     هر لینکی که به ../index.html می‌رود، پیش از رفتن یک نشانه می‌گذارد؛
+     آن‌طرف اینتروی تمام‌صفحه یک‌بار دیده شده و دوباره نشان داده نمی‌شود.
+     دلیلش ساده است: بازدیدکننده همین حالا «شروع ماجراجویی» را زده است.
+     ═══════════════════════════════════════════════════════════════════ */
+  function markWelcomeExit() {
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest('a[href*="index.html"]');
+      if (!a) return;
+      try { sessionStorage.setItem("nourotour_welcome_jump", "1"); } catch (err) { /* بی‌اهمیت */ }
+    }, true);
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot, { once: true });
+    document.addEventListener("DOMContentLoaded", markWelcomeExit, { once: true });
   } else {
     boot();
+    markWelcomeExit();
   }
 })();
