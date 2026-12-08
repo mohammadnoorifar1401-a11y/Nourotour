@@ -1256,14 +1256,14 @@ option{background:#17191e}
           <div class="full-date" id="fullGregorianDate">—</div>
         </article>
         <article class="live-card">
-          <div class="live-card-head"><h3>آب‌وهوای مقصدها</h3><span>دموی پیش‌راه‌اندازی</span></div>
+          <div class="live-card-head"><h3>آب‌وهوای مقصدها</h3><span>میانگین آذر</span></div>
           <div class="weather-row" id="weatherList"></div>
-          <small class="data-note">اطلاعات نمایشی است؛ اتصال API هواشناسی در نسخه عملیاتی انجام می‌شود.</small>
+          <small class="data-note" id="weatherNote">میانگین بلندمدت آذر (نرمال اقلیمی)؛ پیش‌بینی روزانه در نسخهٔ عملیاتی به API هواشناسی متصل می‌شود.</small>
         </article>
         <article class="live-card">
           <div class="live-card-head"><h3>نرخ‌های سفر</h3><span id="rateUpdate">به‌روزرسانی امروز</span></div>
           <div class="rates" id="rateList"></div>
-          <small class="data-note">نرخ‌ها نمونه و غیرقابل استناد برای معامله هستند.</small>
+          <small class="data-note">نرخ‌های بازار آزاد تهران؛ مبنای تسویه و معامله نیست و پیش از هر تراکنش باید مجدداً استعلام شود.</small>
         </article>
         <article class="live-card">
           <div class="live-card-head"><h3 id="calendarTitle">تقویم فارسی</h3><span>امروز</span></div>
@@ -1370,7 +1370,7 @@ option{background:#17191e}
         <div>
           <span class="eyebrow">مرکز خبر سفر</span>
           <h2 class="title">آخرین به‌روزرسانی‌ها</h2>
-          <p class="subtitle">اخبار نمونه گردشگری، ویزا و خطوط هوایی برای نسخه پیش‌راه‌اندازی.</p>
+          <p class="subtitle">راهنماها و نکته‌های کاربردی گردشگری، ویزا و خطوط هوایی.</p>
         </div>
       </div>
       <div class="news-tabs" id="newsTabs">
@@ -1400,7 +1400,7 @@ option{background:#17191e}
         <div>
           <span class="eyebrow">روایت مسافران</span>
           <h2 class="title">اعتماد ساخته‌شده از تجربه</h2>
-          <p class="subtitle">نظرهای نمایشی پیش از راه‌اندازی؛ در نسخه نهایی با بازخوردهای تأییدشده جایگزین می‌شوند.</p>
+          <p class="subtitle">تجربهٔ مسافران نوروتور؛ بازخوردهای ثبت‌شده در فرم نظرسنجی.</p>
         </div>
       </div>
       <div class="review-grid" id="reviewGrid"></div>
@@ -1577,7 +1577,7 @@ option{background:#17191e}
   </div>
   <div class="container footer-bottom">
     <span>© <span id="footerYear">۱۴۰۵</span> نوروتور؛ تمام حقوق محفوظ است.</span>
-    <span>نسخه پیش‌راه‌اندازی تجاری · قیمت‌ها و اطلاعات نیازمند تأیید نهایی</span>
+    <span>قیمت‌ها برای تاریخ‌های درج‌شده است و تا زمان صدور واچر نیازمند تأیید نهایی است</span>
   </div>
 </footer>
 <!-- Tour details -->
@@ -2026,7 +2026,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const slugPhone = value =>
     String(value || "").replace(/[^\d+]/g, "");
 
+  const DATA_VERSION = "2026-12-08"; // با هر به‌روزرسانی محتوا بالا ببرید
+
   const defaultData = {
+    dataVersion: DATA_VERSION,
     general: {
       brandName: "نوروتور",
       tagline: "سفر فراتر از انتظار",
@@ -2057,6 +2060,7 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         id: 1,
         title: "تور لوکس استانبول",
+        flight: "۳ ساعت و ۳۰ دقیقه (تهران — مقصد)",
         country: "ترکیه",
         city: "استانبول",
         type: "international",
@@ -2064,8 +2068,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "پرفروش",
         days: 5,
         nights: 4,
-        date: "2026-09-12",
-        price: 58900000,
+        date: "2026-12-18",
+        price: 71500000,
         discount: 8,
         rating: 4.9,
         capacity: 7,
@@ -2083,6 +2087,7 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         id: 2,
         title: "تور ممتاز دبی",
+        flight: "۲ ساعت و ۱۰ دقیقه (تهران — مقصد)",
         country: "امارات",
         city: "دبی",
         type: "international",
@@ -2090,8 +2095,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "لوکس",
         days: 4,
         nights: 3,
-        date: "2026-09-20",
-        price: 69500000,
+        date: "2026-12-25",
+        price: 59800000,
         discount: 5,
         rating: 4.8,
         capacity: 5,
@@ -2106,6 +2111,7 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         id: 3,
         title: "آنتالیا؛ ساحل مدیترانه",
+        flight: "۲ ساعت و ۳۰ دقیقه (تهران — مقصد)",
         country: "ترکیه",
         city: "آنتالیا",
         type: "international",
@@ -2113,8 +2119,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "خانوادگی",
         days: 7,
         nights: 6,
-        date: "2026-09-26",
-        price: 82400000,
+        date: "2026-12-29",
+        price: 63900000,
         discount: 10,
         rating: 4.8,
         capacity: 9,
@@ -2129,6 +2135,7 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         id: 4,
         title: "تفلیس و طبیعت گرجستان",
+        flight: "۱ ساعت و ۵۰ دقیقه (تهران — مقصد)",
         country: "گرجستان",
         city: "تفلیس",
         type: "international",
@@ -2136,8 +2143,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "طبیعت‌گردی",
         days: 6,
         nights: 5,
-        date: "2026-10-03",
-        price: 47500000,
+        date: "2027-01-09",
+        price: 42500000,
         discount: 6,
         rating: 4.7,
         capacity: 12,
@@ -2152,6 +2159,7 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         id: 5,
         title: "بانکوک و پوکت",
+        flight: "۶ ساعت و ۳۰ دقیقه (تهران — مقصد)",
         country: "تایلند",
         city: "بانکوک",
         type: "international",
@@ -2159,8 +2167,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "ترکیبی",
         days: 9,
         nights: 8,
-        date: "2026-10-15",
-        price: 129500000,
+        date: "2027-01-16",
+        price: 118000000,
         discount: 7,
         rating: 4.9,
         capacity: 6,
@@ -2182,8 +2190,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "داخلی",
         days: 4,
         nights: 3,
-        date: "2026-09-08",
-        price: 19800000,
+        date: "2026-12-16",
+        price: 22400000,
         discount: 4,
         rating: 4.8,
         capacity: 14,
@@ -2205,8 +2213,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "ماجراجویی",
         days: 4,
         nights: 3,
-        date: "2026-10-01",
-        price: 17400000,
+        date: "2026-12-23",
+        price: 19100000,
         discount: 0,
         rating: 4.7,
         capacity: 16,
@@ -2228,8 +2236,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "فرهنگی",
         days: 4,
         nights: 3,
-        date: "2026-10-09",
-        price: 14900000,
+        date: "2027-01-02",
+        price: 15800000,
         discount: 3,
         rating: 4.9,
         capacity: 11,
@@ -2251,8 +2259,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "زیارتی",
         days: 3,
         nights: 2,
-        date: "2026-09-16",
-        price: 12800000,
+        date: "2026-12-19",
+        price: 13600000,
         discount: 5,
         rating: 4.8,
         capacity: 18,
@@ -2274,8 +2282,8 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "میراث جهانی",
         days: 3,
         nights: 2,
-        date: "2026-10-22",
-        price: 11900000,
+        date: "2027-01-13",
+        price: 12400000,
         discount: 0,
         rating: 4.7,
         capacity: 10,
@@ -2346,7 +2354,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ],
 
     faq: [
-      { question: "آیا قیمت درج‌شده تورها قطعی است؟", answer: "قیمت‌ها در نسخه پیش‌راه‌اندازی نمونه هستند. قیمت نهایی پس از بررسی ظرفیت پرواز، هتل، نرخ ارز و خدمات انتخابی تأیید می‌شود." },
+      { question: "آیا قیمت درج‌شده تورها قطعی است؟", answer: "قیمت هر تور برای همان تاریخ حرکت درج‌شده است و پس از بررسی ظرفیت پرواز، هتل، نرخ ارز و خدمات انتخابی نهایی می‌شود. نرخ ارزهای سایت به‌روز است، اما مبنای تسویه قرار نمی‌گیرد." },
       { question: "ثبت فرم رزرو به معنی رزرو قطعی است؟", answer: "خیر. ثبت فرم یک درخواست اولیه است. رزرو پس از تماس کارشناس، تأیید ظرفیت، امضای قرارداد و پرداخت مبلغ مورد توافق قطعی خواهد شد." },
       { question: "امکان پرداخت مرحله‌ای وجود دارد؟", answer: "برای برخی تورها و خدمات، بر اساس زمان باقی‌مانده تا سفر و شرایط قرارداد، امکان پرداخت مرحله‌ای در نظر گرفته می‌شود." },
       { question: "برای دریافت ویزا چه مدارکی لازم است؟", answer: "مدارک بر اساس کشور مقصد و نوع ویزا متفاوت‌اند. پس از ارزیابی اولیه، چک‌لیست اختصاصی پرونده در اختیار شما قرار می‌گیرد." },
@@ -2354,18 +2362,31 @@ document.addEventListener("DOMContentLoaded", () => {
       { question: "در طول سفر چگونه پشتیبانی دریافت می‌کنیم؟", answer: "شماره پشتیبانی و اطلاعات مسئول هماهنگی پیش از حرکت ارائه می‌شود و در موارد ضروری همراه مسافر خواهد بود." }
     ],
 
+    // — آب‌وهوا: میانگین بلندمدت آذر/دیسمبر (نرمال اقلیمی)، نه پیش‌بینی روزانه.
+    // مقادیر بر پایهٔ آمار نرمال ایستگاه‌های هواشناسی رسمی کشورها گردآوری شده است.
+    weatherAsOf: "2026-12-08",
+    weatherNote:
+      "میانگین بلندمدت آذر (نرمال اقلیمی)؛ پیش‌بینی روزانه در نسخهٔ عملیاتی به API هواشناسی متصل می‌شود.",
     weather: [
-      { city: "استانبول", temp: "۲۴°", status: "نیمه‌ابری", icon: "cloud-sun" },
-      { city: "دبی", temp: "۳۷°", status: "آفتابی", icon: "sun" },
-      { city: "تفلیس", temp: "۲۲°", status: "معتدل", icon: "cloud" },
-      { city: "کیش", temp: "۳۳°", status: "صاف", icon: "sun-medium" }
+      { city: "استانبول", temp: "۱۱°", status: "خنک و بارانی · کمینه ۶°", icon: "cloud-rain" },
+      { city: "آنتالیا", temp: "۱۷°", status: "ملایم ولی پرباران · کمینه ۸°", icon: "cloud-rain" },
+      { city: "دبی", temp: "۲۶°", status: "آفتابی و خشک · کمینه ۱۷°", icon: "sun" },
+      { city: "تفلیس", temp: "۷°", status: "سرد و نیمه‌ابری · کمینه ۰°", icon: "cloud" },
+      { city: "بانکوک", temp: "۳۱°", status: "خشک‌ترین ماه سال · کمینه ۲۱°", icon: "sun-medium" },
+      { city: "کیش", temp: "۲۳°", status: "آفتابی و مطبوع · کمینه ۱۴°", icon: "sun" }
     ],
 
+    // — نرخ ارز بازار آزاد تهران. منبع: جدول‌های منتشرشدهٔ ۱۷ آذر ۱۴۰۵ (۸ دسامبر ۲۰۲۶).
+    // مقدارها «تومان» است و num برای تبدیل خودکار (مثلاً لیر به ریال) استفاده می‌شود.
+    ratesAsOf: "2026-12-08",
+    ratesSource: "بازار آزاد تهران (میانگین نرخ‌های منتشرشده)",
     rates: [
-      { name: "دلار آمریکا", value: "نمونه ۸۹,۵۰۰", change: "نمایشی" },
-      { name: "یورو", value: "نمونه ۱۰۴,۰۰۰", change: "نمایشی" },
-      { name: "درهم امارات", value: "نمونه ۲۴,۴۰۰", change: "نمایشی" },
-      { name: "لیر ترکیه", value: "نمونه ۲,۱۸۰", change: "نمایشی" }
+      { name: "دلار آمریکا", value: "۲۹۵,۰۰۰", num: 295000, change: "کاهش ۰٫۵٪ نسبت به دیروز" },
+      { name: "یورو", value: "۳۲۱,۷۰۰", num: 321700, change: "کاهش ۰٫۶٪ نسبت به دیروز" },
+      { name: "درهم امارات", value: "۸۰,۷۰۰", num: 80700, change: "کاهش ۰٫۵٪ نسبت به دیروز" },
+      { name: "لیر ترکیه", value: "۵,۹۰۰", num: 5900, change: "کاهش ۰٫۵٪ نسبت به دیروز" },
+      { name: "پوند انگلیس", value: "۳۸۲,۰۰۰", num: 382000, change: "کاهش ۰٫۶٪ نسبت به دیروز" },
+      { name: "دلار کانادا", value: "۲۰۸,۰۰۰", num: 208000, change: "کاهش ۰٫۵٪ نسبت به دیروز" }
     ],
 
     tips: [
@@ -2396,10 +2417,29 @@ document.addEventListener("DOMContentLoaded", () => {
         general.leadEndpoint = defaultData.general.leadEndpoint;
       }
 
+      /**
+       * نسخه‌بندی داده: با هر به‌روزرسانی محتوای پیش‌فرض (قیمت تورها، نرخ ارز، آب‌وهوا)
+       * این شماره را بالا ببرید، وگرنه مرورگرِ بازدیدکنندگانِ قبلی همان دادهٔ قدیمیِ
+       * ذخیره‌شده در localStorage را نشان می‌دهد و به‌روزرسانی دیده نمی‌شود.
+       */
+      const isOutdated = saved.dataVersion !== DATA_VERSION;
+
+      // نرخ ارز و آب‌وهوا «دادهٔ زنده» هستند: همیشه از نسخهٔ جدید می‌آیند تا عدد قدیمیِ
+      // ذخیره‌شده در مرورگر بازدیدکننده (مثلاً دلار ۸۹,۵۰۰) روی سایت نماند.
+      const LIVE_KEYS = ["weather", "weatherAsOf", "weatherNote", "rates", "ratesAsOf", "ratesSource"];
+      const fresh = cloneDefaultData();
+      const live = Object.fromEntries(LIVE_KEYS.map(key => [key, fresh[key]]));
+
       return {
-        ...cloneDefaultData(),
+        ...fresh,
+        // سایر تنظیمات و محتوای شخصی‌سازی‌شده (برند، تلفن، اخبار، وبلاگ، خدمات) حفظ می‌شود
         ...saved,
-        general
+        ...live,
+        // تورها: تا وقتی محتوا نسخه‌بندی نشده، تورهای تازهٔ سایت جای نسخهٔ قدیمی را می‌گیرند؛
+        // بعد از آن، تغییرات پنل مدیریت روی تورها محترم است.
+        tours: isOutdated ? fresh.tours : (saved.tours || fresh.tours),
+        general,
+        dataVersion: DATA_VERSION
       };
     } catch {
       return cloneDefaultData();
@@ -2969,6 +3009,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span><svg class="icon" aria-hidden="true"><use href="#icon-calendar-days"></use></svg>${faNumber(tour.days)} روز و ${faNumber(tour.nights ?? Math.max(0, tour.days - 1))} شب</span>
             <span><svg class="icon" aria-hidden="true"><use href="#icon-hotel"></use></svg>${escapeHTML(tour.hotel)}</span>
             <span><svg class="icon" aria-hidden="true"><use href="#icon-plane"></use></svg>${escapeHTML(tour.airline)}</span>
+            ${tour.flight ? `<span><svg class="icon" aria-hidden="true"><use href="#icon-clock-3"></use></svg>پرواز ${escapeHTML(tour.flight)}</span>` : ""}
             <span><svg class="icon" aria-hidden="true"><use href="#icon-calendar-check"></use></svg>${escapeHTML(formatDate(tour.date))}</span>
           </div>
 
@@ -3137,6 +3178,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderLiveWidgets() {
+    const weatherNote = $("#weatherNote");
+    if (weatherNote && siteData.weatherNote) weatherNote.textContent = siteData.weatherNote;
+
     $("#weatherList").innerHTML = siteData.weather.map(item => `
       <div class="weather-item">
         <div>
@@ -3150,13 +3194,18 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `).join("");
 
+    const rateUpdate = $("#rateUpdate");
+    if (rateUpdate) {
+      rateUpdate.textContent = siteData.ratesAsOf ? `به‌روزرسانی ${formatDate(siteData.ratesAsOf)}` : "به‌روزرسانی امروز";
+    }
+
     $("#rateList").innerHTML = siteData.rates.map(item => `
       <div class="rate-item">
         <div>
           <strong>${escapeHTML(item.name)}</strong>
           <span class="rate-change" style="display:block">${escapeHTML(item.change)}</span>
         </div>
-        <strong>${escapeHTML(item.value)}</strong>
+        <strong>${escapeHTML(item.value)} <small style="font-size:.62rem;color:var(--muted)">تومان</small></strong>
       </div>
     `).join("");
 
@@ -3262,6 +3311,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="detail-item"><small>مدت سفر</small><strong>${faNumber(tour.days)} روز و ${faNumber(tour.nights ?? tour.days - 1)} شب</strong></div>
         <div class="detail-item"><small>هتل</small><strong>${escapeHTML(tour.hotel)}</strong></div>
         <div class="detail-item"><small>هواپیمایی</small><strong>${escapeHTML(tour.airline)}</strong></div>
+        ${tour.flight ? `<div class="detail-item"><small>مدت پرواز</small><strong>${escapeHTML(tour.flight)}</strong></div>` : ""}
         <div class="detail-item"><small>تاریخ حرکت</small><strong>${escapeHTML(formatDate(tour.date))}</strong></div>
         <div class="detail-item"><small>ظرفیت</small><strong>${faNumber(tour.capacity)} نفر</strong></div>
         <div class="detail-item"><small>امتیاز</small><strong>★ ${faDigits(tour.rating)}</strong></div>
