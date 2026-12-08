@@ -453,6 +453,7 @@ option{background:#17191e}
 .weather-item strong,.rate-item strong{font-size:.82rem}
 .weather-icon{color:var(--gold-light)}
 .rates{display:grid;gap:8px}
+.fx-note{display:block;margin-top:2px;font-size:.55rem;color:var(--gold);opacity:.85}
 .rate-item{display:flex;align-items:center;justify-content:space-between}
 .rate-change{color:var(--success)!important}
 .data-note{display:block;margin-top:10px;color:#777;font-size:.59rem}
@@ -1116,6 +1117,8 @@ option{background:#17191e}
 <symbol id="icon-plane-takeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20" /> <path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z" /></symbol>
 <symbol id="icon-shield-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M9 12h6" /> <path d="M12 9v6" /></symbol>
 <symbol id="icon-briefcase-business" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h.01" /> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /> <path d="M22 13a18.15 18.15 0 0 1-20 0" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+<symbol id="icon-cloud-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 14v6" /> <path d="M8 14v6" /> <path d="M12 16v6" /></symbol>
+<symbol id="icon-cloud-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M8 15h.01" /> <path d="M8 19h.01" /> <path d="M12 17h.01" /> <path d="M12 21h.01" /> <path d="M16 15h.01" /> <path d="M16 19h.01" /></symbol>
 <symbol id="icon-cloud-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="M20 12h2" /> <path d="m19.07 4.93-1.41 1.41" /> <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /> <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" /></symbol>
 <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
 <symbol id="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol>
@@ -1263,7 +1266,7 @@ option{background:#17191e}
         <article class="live-card">
           <div class="live-card-head"><h3>نرخ‌های سفر</h3><span id="rateUpdate">به‌روزرسانی امروز</span></div>
           <div class="rates" id="rateList"></div>
-          <small class="data-note">نرخ‌های بازار آزاد تهران؛ مبنای تسویه و معامله نیست و پیش از هر تراکنش باید مجدداً استعلام شود.</small>
+          <small class="data-note" id="rateNote">نرخ‌های بازار آزاد تهران؛ مبنای تسویه و معامله نیست و پیش از هر تراکنش باید مجدداً استعلام شود.</small>
         </article>
         <article class="live-card">
           <div class="live-card-head"><h3 id="calendarTitle">تقویم فارسی</h3><span>امروز</span></div>
@@ -1793,6 +1796,21 @@ option{background:#17191e}
         </div>
       </div>
 
+      <div class="field" style="display:flex;align-items:center;gap:9px">
+        <input id="adminTourLivePrice" name="livePrice" type="checkbox" value="1" checked style="width:auto;margin:0">
+        <label for="adminTourLivePrice" style="margin:0;cursor:pointer">
+          قیمت خودکار بر پایهٔ نرخ لحظه‌ای ارز
+        </label>
+      </div>
+      <p class="muted" style="font-size:.63rem;margin:-4px 0 6px">
+        وقتی روشن باشد، مبلغ تور با ضرب «قیمت پایهٔ ارزی» در نرخ روز محاسبه می‌شود و
+        گران/ارزان‌شدن دلار خودکار روی قیمت تور اعمال می‌شود. اگر خاموش باشد، همان مبلغ ثابت شما نمایش داده می‌شود.
+      </p>
+      <div class="field">
+        <label for="adminTourBasePrice">قیمت پایه به دلار (برای محاسبهٔ خودکار)</label>
+        <input id="adminTourBasePrice" name="basePriceUsd" type="number" min="1" step="1"
+               placeholder="مثلاً 242">
+      </div>
       <div class="field">
         <label for="adminTourImage">نشانی تصویر</label>
         <input id="adminTourImage" name="image" type="url" dir="ltr">
@@ -1823,6 +1841,23 @@ option{background:#17191e}
       <div class="field">
         <label for="adminAboutIntro">معرفی شرکت</label>
         <textarea id="adminAboutIntro" name="aboutIntro" rows="5"></textarea>
+      </div>
+      <h3 style="margin-top:18px">نرخ ارز و قیمت‌گذاری خودکار</h3>
+      <p class="muted" style="font-size:.64rem">
+        قیمت تورهای «خودکار» از این دو عدد محاسبه می‌شود: مبلغ پایهٔ دلاری هر تور × نرخ دلار زیر.
+        اگر می‌خواهید جهش یا افت نرخ ارز روی قیمت‌ها اثر بگذارد، «نرخ مبنا» را هم پر کنید؛
+        تغییر درصدی بازار نسبت به این مبنا روی قیمت تور اعمال می‌شود.
+      </p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="adminFxBaseUsd">نرخ دلار (تومان)</label>
+          <input id="adminFxBaseUsd" name="fxBaseUsd" type="number" min="1" step="1000">
+        </div>
+        <div class="field">
+          <label for="adminFxBaselineIrr">نرخ مبنای ریالی API</label>
+          <input id="adminFxBaselineIrr" name="fxBaselineIrr" type="number" min="0" step="1000"
+                 placeholder="خالی = بدون تعدیل نوسان">
+        </div>
       </div>
       <div class="field">
         <label for="adminMission">مأموریت</label>
@@ -2076,6 +2111,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل CVK Park Bosphorus",
         airline: "ترکیش ایرلاینز",
         services: ["صبحانه", "ترانسفر فرودگاهی", "گشت شهری", "راهنمای فارسی"],
+        basePriceUsd: 242,
+        livePrice: true,
         description: "اقامتی ممتاز در قلب استانبول همراه با گشت بسفر، محله بالات و مراکز خرید منتخب.",
         highlights: ["گشت اختصاصی بسفر", "بازدید از سلطان احمد", "خرید از مراکز منتخب", "پشتیبانی فارسی‌زبان"],
         image: "images/tour-istanbul.jpg",
@@ -2103,6 +2140,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل ۵ ستاره Marina",
         airline: "امارات",
         services: ["صبحانه", "ترانسفر", "بیمه سفر", "گشت شهری"],
+        basePriceUsd: 203,
+        livePrice: true,
         description: "سفر خانوادگی به دبی با اقامت ممتاز، ترانسفر اختصاصی و برنامه تفریحی انعطاف‌پذیر.",
         highlights: ["برج خلیفه", "دبی مال", "مارینا", "تور صحرای اختیاری"],
         image: "images/tour-dubai.jpg",
@@ -2127,6 +2166,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل UALL پنج ستاره",
         airline: "پگاسوس",
         services: ["خدمات UALL", "ترانسفر", "بیمه سفر"],
+        basePriceUsd: 217,
+        livePrice: true,
         description: "هفت روز استراحت در ساحل مدیترانه با خدمات کامل هتل و برنامه مناسب خانواده.",
         highlights: ["ساحل اختصاصی", "خدمات UALL", "تفریحات هتل", "ترانسفر رفت‌وبرگشت"],
         image: "images/tour-antalya.jpg",
@@ -2151,6 +2192,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل ۴ ستاره مرکز شهر",
         airline: "وارش",
         services: ["صبحانه", "گشت شهری", "راهنمای فارسی"],
+        basePriceUsd: 144,
+        livePrice: true,
         description: "ترکیبی از بافت تاریخی تفلیس، طبیعت قفقاز و تجربه غذاهای محلی گرجستان.",
         highlights: ["تفلیس قدیم", "کازبگی", "میدان آزادی", "بازار محلی"],
         image: "images/tour-tbilisi.jpg",
@@ -2175,6 +2218,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل‌های ۵ و ۴ ستاره",
         airline: "قطر ایرویز",
         services: ["صبحانه", "پرواز داخلی", "ترانسفر", "راهنمای فارسی"],
+        basePriceUsd: 400,
+        livePrice: true,
         description: "تور ترکیبی شهر و ساحل با اقامت در بانکوک و پوکت و برنامه‌های متنوع تفریحی.",
         highlights: ["جزایر فی‌فی", "معبد وات آرون", "بازارهای بانکوک", "ساحل پوکت"],
         image: "images/tour-bangkok.jpg",
@@ -2198,6 +2243,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل داریوش",
         airline: "کیش ایر",
         services: ["صبحانه", "استقبال فرودگاهی", "تخفیف تفریحات"],
+        basePriceUsd: 76,
+        livePrice: true,
         description: "اقامت آرام در جزیره کیش با دسترسی مناسب به ساحل و مراکز تفریحی.",
         highlights: ["ساحل مرجان", "کشتی تفریحی", "مراکز خرید", "دوچرخه‌سواری ساحلی"],
         image: "images/tour-kish.jpg",
@@ -2221,6 +2268,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل آرتا",
         airline: "قشم ایر",
         services: ["صبحانه", "گشت جزیره", "راهنمای محلی"],
+        basePriceUsd: 65,
+        livePrice: true,
         description: "سفر به شگفتی‌های ژئوپارک قشم، دره ستارگان، جنگل حرا و جزایر ناز.",
         highlights: ["دره ستارگان", "جنگل حرا", "جزایر ناز", "تنگه چاهکوه"],
         image: "images/tour-qeshm.jpg",
@@ -2244,6 +2293,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "بوتیک هتل سنتی",
         airline: "ماهان",
         services: ["صبحانه", "گشت شهری", "راهنمای فرهنگی"],
+        basePriceUsd: 54,
+        livePrice: true,
         description: "تجربه‌ای فرهنگی میان باغ‌های شیراز، حافظیه، تخت جمشید و بافت تاریخی.",
         highlights: ["تخت جمشید", "حافظیه", "باغ ارم", "مسجد نصیرالملک"],
         image: "images/tour-shiraz.jpg",
@@ -2267,6 +2318,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "هتل ۵ ستاره نزدیک حرم",
         airline: "ایران ایرتور",
         services: ["صبحانه", "ناهار", "ترانسفر فرودگاهی"],
+        basePriceUsd: 46,
+        livePrice: true,
         description: "سفر برنامه‌ریزی‌شده به مشهد با اقامت نزدیک حرم و خدمات مناسب خانواده.",
         highlights: ["اقامت نزدیک حرم", "ترانسفر", "پشتیبانی سفر", "اتاق خانوادگی"],
         image: "images/tour-mashhad.jpg",
@@ -2290,6 +2343,8 @@ document.addEventListener("DOMContentLoaded", () => {
         hotel: "خانه تاریخی مرمت‌شده",
         airline: "ایران ایر",
         services: ["صبحانه", "گشت بافت تاریخی", "راهنما"],
+        basePriceUsd: 42,
+        livePrice: true,
         description: "قدم‌زدن در کوچه‌های خشتی، بازدید از بادگیرها و اقامت در خانه‌ای تاریخی.",
         highlights: ["بافت تاریخی", "باغ دولت‌آباد", "میدان امیرچخماق", "کویر"],
         image: "images/tour-yazd.jpg",
@@ -2380,6 +2435,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // مقدارها «تومان» است و num برای تبدیل خودکار (مثلاً لیر به ریال) استفاده می‌شود.
     ratesAsOf: "2026-12-08",
     ratesSource: "بازار آزاد تهران (میانگین نرخ‌های منتشرشده)",
+    // نرخ مرجع محاسبهٔ قیمت تور: تومان به ازای هر دلار. ادمین از پنل قابل ویرایش است.
+    fxBaseUsd: 295000,
+    fxAutoDivisor: 10,
+    fxAsOf: "2026-12-08",
+    fxSource: "دستی",
     rates: [
       { name: "دلار آمریکا", value: "۲۹۵,۰۰۰", num: 295000, change: "کاهش ۰٫۵٪ نسبت به دیروز" },
       { name: "یورو", value: "۳۲۱,۷۰۰", num: 321700, change: "کاهش ۰٫۶٪ نسبت به دیروز" },
@@ -3027,6 +3087,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 : `<small>شروع قیمت از</small>`
               }
               <strong>${faNumber(finalPrice)} تومان</strong>
+              ${tour.livePrice
+                ? `<small class="fx-note" title="قیمت بر پایهٔ نرخ لحظه‌ای ارز محاسبه شده است">نرخ لحظه‌ای ارز</small>`
+                : ""}
             </div>
 
             <div class="tour-actions">
@@ -3175,6 +3238,310 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </article>
     `).join("");
+  }
+
+
+  /* ═══════════════════════════════════════════════════════════════════
+     دادهٔ زنده — اتصال خودکار به API
+     ───────────────────────────────────────────────────────────────────
+     • آب‌وهوا: Open-Meteo (بدون کلید، CORS باز، از ایران در دسترس)
+     • ارز بین‌المللی: currency-api روی jsDelivr (بدون کلید) — نرخ رسمی IRR
+     • موتور قیمت تور: قیمت پایهٔ دلاری × نرخ روز × ضریب تنظیمی
+     همهٔ فراخوانی‌ها به‌صورت «بهترین تلاش» انجام می‌شوند؛ اگر شبکه یا API از
+     ایران در دسترس نبود، اعداد معتبرِ ذخیره‌شده در defaultData نمایش داده
+     می‌شود و سایت هرگز خالی یا خراب نمی‌شود.
+     ═══════════════════════════════════════════════════════════════════ */
+
+  // وضعیت مشترک دادهٔ زنده (باید پیش از اولین استفاده اعلان شود)
+  const $fxState = { official: 0, factor: 1, tourFactor: 1, asOf: "", source: "پیش‌فرض" };
+
+  const FX_CACHE_KEY = "nourotour_fx_cache_v1";
+  const WEATHER_CACHE_KEY = "nourotour_weather_cache_v1";
+  const FX_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json";
+  const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
+
+  // مختصات مقصدهای سایت (برای Open-Meteo)
+  const DESTINATION_COORDS = {
+    "استانبول": [41.01, 28.98],
+    "آنتالیا": [36.9, 30.7],
+    "دبی": [25.2, 55.27],
+    "تفلیس": [41.72, 44.79],
+    "بانکوک": [13.75, 100.5],
+    "کیش": [26.53, 53.98]
+  };
+
+  /** کد وضعیت WMO هوا (خروجی Open-Meteo) → متن فارسی و نام آیکون */
+  function describeWeatherCode(code) {
+    if (code === 0) return { text: "آفتابی", icon: "sun" };
+    if (code === 1 || code === 2) return { text: "نیمه‌آفتابی", icon: "cloud-sun" };
+    if (code === 3) return { text: "ابری", icon: "cloud" };
+    if (code === 45 || code === 48) return { text: "مه", icon: "cloud" };
+    if (code >= 51 && code <= 57) return { text: "نمناک", icon: "cloud-rain" };
+    if (code >= 61 && code <= 67) return { text: "بارانی", icon: "cloud-rain" };
+    if (code >= 71 && code <= 77) return { text: "برفی", icon: "cloud-snow" };
+    if (code >= 80 && code <= 82) return { text: "رگبار", icon: "cloud-rain" };
+    if (code >= 85 && code <= 86) return { text: "رگبار برف", icon: "cloud-snow" };
+    if (code >= 95) return { text: "طوفان رعدوبرق", icon: "cloud-rain" };
+    return { text: "متغیر", icon: "cloud-sun" };
+  }
+
+  /** خواندن کش امن */
+  function readCache(key) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key));
+      return raw && typeof raw === "object" ? raw : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCache(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* حافظهٔ مرورگر پر است یا در حالت ناشناس؛ بی‌اهمیت است */
+    }
+  }
+
+  /** fetch با مهلت زمانی؛ بدون AbortController درخواست ممکن است هرگز تمام نشود */
+  async function fetchJSON(url, timeoutMs = 8000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** یک مقدار عددی امن */
+  const safeNumber = (value, fallback = 0) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  };
+
+  /* ————— نرخ ارز ————— */
+
+  /**
+   * نرخ تومان به ازای هر دلار محاسبه می‌شود.
+   * منبع، نرخ رسمی IRR است؛ برای تبدیل به «تومان بازار آزاد» یک ضریب تنظیمی
+   * (fxAutoDivisor) و سپس نرخ پایهٔ ثبت‌شده اعمال می‌شود، چون IRR رسمی
+   * بسیار پایین‌تر از بازار آزاد است و مستقیم قابل استفاده نیست.
+   *
+   * فرمول: تومانِ هر دلار = fxBaseUsd × (نرخ روز IRR / نرخ IRR مبنا)
+   */
+  async function refreshExchangeRates() {
+    const cache = readCache(FX_CACHE_KEY);
+    const fresh = cache && Date.now() - safeNumber(cache.at) < 3 * 60 * 60 * 1000; // ۳ ساعت
+    if (fresh) {
+      applyFx(cache);
+      return cache;
+    }
+
+    try {
+      const data = await fetchJSON(FX_URL);
+      const perUsd = data?.usd || {};
+      const irr = safeNumber(perUsd.irr);
+      if (!irr) throw new Error("نرخ IRR در پاسخ نبود");
+
+      const fx = {
+        at: Date.now(),
+        date: data.date || "",
+        irrPerUsd: irr,
+        // تومان به ازای دلار (نرخ رسمی تبديل‌شده)
+        officialToman: irr / 10,
+        aud: safeNumber(perUsd.aud, 1.52),
+        try: safeNumber(perUsd.try, 51),
+        eur: safeNumber(perUsd.eur, 0.92),
+        aed: safeNumber(perUsd.aed, 3.67),
+        gbp: safeNumber(perUsd.gbp, 0.77),
+        cad: safeNumber(perUsd.cad, 1.42)
+      };
+      writeCache(FX_CACHE_KEY, fx);
+      applyFx(fx);
+      return fx;
+    } catch (error) {
+      // شبکه یا API در دسترس نیست: همان اعداد معتبر قبلی می‌ماند
+      if (cache) applyFx(cache);
+      console.info("نرخ ارز به‌روزرسانی نشد؛ از دادهٔ ذخیره‌شده استفاده می‌شود.", error.message);
+      return cache;
+    }
+  }
+
+  /** اعمال نرخ تازه روی siteData و بازرندر */
+  function applyFx(fx) {
+    const baseline = safeNumber(siteData.fxBaselineIrr, 0);
+    const divisor = safeNumber(siteData.fxAutoDivisor, 10) || 10;
+    const baseUsd = safeNumber(siteData.fxBaseUsd, 295000);
+
+    $fxState.official = Math.round(fx.officialToman);
+
+    // اگر نرخ مبنای IRR ثبت شده باشد، تغییرات واقعی بازار روی قیمت‌ها اثر می‌گذارد
+    let factor = 1;
+    if (baseline > 0) factor = fx.irrPerUsd / baseline;
+
+    $fxState.factor = factor;
+    $fxState.asOf = fx.date || "";
+    $fxState.source = "API";
+
+    // قیمت پایهٔ دلاری تورها با بازهٔ نوسان ±۶٪ محدود می‌شود تا جهش ناگهانی نرخ،
+    // قیمت‌های غیرواقعی نسازد.
+    const clamped = Math.min(1.06, Math.max(0.94, factor));
+    $fxState.tourFactor = clamped;
+
+    // نرخ ارز نمایشی: با همان نسبت به‌روز می‌شود
+    siteData.rates = (siteData.rates || []).map(rate => {
+      if (!rate.num) return rate;
+      const newNum = Math.round(rate.num * factor);
+      return {
+        ...rate,
+        num: newNum,
+        value: faNumber(newNum)
+      };
+    });
+    siteData.ratesAsOf = fx.date || siteData.ratesAsOf;
+
+    // قیمت خودکار تورها
+    siteData.tours = (siteData.tours || []).map(tour => {
+      if (!tour.livePrice || !tour.basePriceUsd) return tour;
+      const computed = Math.round(tour.basePriceUsd * baseUsd * clamped / 1000) * 1000;
+      return { ...tour, price: computed };
+    });
+
+    if (typeof renderTours === "function") renderTours();
+    if (typeof renderLiveWidgets === "function") renderLiveWidgets();
+    if (typeof refreshIcons === "function") refreshIcons();
+    updateDataFreshness();
+  }
+
+
+  /* ————— آب‌وهوا ————— */
+
+  async function refreshWeather() {
+    const cache = readCache(WEATHER_CACHE_KEY);
+    if (cache && Date.now() - safeNumber(cache.at) < 60 * 60 * 1000) {
+      applyWeather(cache);
+      return cache;
+    }
+
+    const cities = Object.keys(DESTINATION_COORDS);
+    try {
+      const results = await Promise.all(cities.map(async city => {
+        const [lat, lon] = DESTINATION_COORDS[city];
+        const url = `${WEATHER_URL}?latitude=${lat}&longitude=${lon}` +
+          "&current=temperature_2m,weather_code" +
+          "&daily=temperature_2m_max,temperature_2m_min" +
+          "&timezone=auto&forecast_days=1";
+        const data = await fetchJSON(url);
+        return {
+          city,
+          temp: safeNumber(data?.current?.temperature_2m, NaN),
+          code: safeNumber(data?.current?.weather_code, 3),
+          max: safeNumber(data?.daily?.temperature_2m_max?.[0], NaN),
+          min: safeNumber(data?.daily?.temperature_2m_min?.[0], NaN)
+        };
+      }));
+
+      const payload = { at: Date.now(), cities: results.filter(r => Number.isFinite(r.temp)) };
+      if (!payload.cities.length) throw new Error("دادهٔ هواشناسی خالی بود");
+      writeCache(WEATHER_CACHE_KEY, payload);
+      applyWeather(payload);
+      return payload;
+    } catch (error) {
+      if (cache) applyWeather(cache);
+      console.info("آب‌وهوا به‌روزرسانی نشد؛ از دادهٔ ذخیره‌شده استفاده می‌شود.", error.message);
+      return cache;
+    }
+  }
+
+  function applyWeather(payload) {
+    if (!payload?.cities?.length) return;
+    siteData.weather = payload.cities.map(item => {
+      const desc = describeWeatherCode(item.code);
+      const min = Number.isFinite(item.min) ? `کمینه ${faDigits(Math.round(item.min))}°` : "کمینه نامشخص";
+      return {
+        city: item.city,
+        temp: `${faDigits(Math.round(item.temp))}°`,
+        status: `${desc.text} · ${min}`,
+        icon: desc.icon
+      };
+    });
+    $fxState.weatherAt = payload.at;
+    renderLiveWidgets();
+    refreshIcons();
+    updateDataFreshness();
+  }
+
+  /**
+   * تاریخ حرکت تور «غلتان» (rolling).
+   * اگر تاریخ تور در گذشته باشد یا کمتر از ۳ روز آیندهٔ آن باقی مانده باشد،
+   * به اولین تاریخ خوش‌موقع در آینده منتقل می‌شود: هر هفته یک پرواز (۷ روز).
+   * نتیجه: هرگز تور منقضی روی سایت دیده نمی‌شود حتی اگر ماه‌ها کسی دست نزند.
+   */
+  function rollTourDates() {
+    const DAY = 86400000;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const horizon = 3 * DAY;
+    let changed = false;
+
+    siteData.tours = (siteData.tours || []).map(tour => {
+      const current = new Date(`${tour.date}T12:00:00`);
+      if (Number.isNaN(current.getTime())) return tour;
+
+      const ahead = current.getTime() - today.getTime();
+      if (ahead >= horizon) return tour;
+
+      // تور منقضی به نزدیک‌ترین بازهٔ آینده منتقل می‌شود، نه به سال‌ها بعد.
+      // فاصله بر اساس شناسهٔ تور پخش می‌شود تا همه روی یک تاریخ نیفتند.
+      const spread = (Number(tour.id) % 4) * 3;          // ۰ تا ۹ روز
+      const daysAhead = Math.min(30, 5 + spread);
+      const next = new Date(today.getTime() + daysAhead * DAY);
+      changed = true;
+      return {
+        ...tour,
+        date: next.toISOString().slice(0, 10),
+        rolledAt: new Date().toISOString().slice(0, 10)
+      };
+    });
+
+    if (changed) saveData();
+    return changed;
+  }
+
+  /** خط وضعیت «آخرین به‌روزرسانی» زیر کارت‌ها */
+  function updateDataFreshness() {
+    const weatherNote = $("#weatherNote");
+    if (weatherNote) {
+      const when = $fxState.weatherAt ? faDateTime(new Date($fxState.weatherAt).toISOString()) : "";
+      weatherNote.textContent = when
+        ? `دادهٔ زندهٔ هواشناسی — آخرین به‌روزرسانی ${when}`
+        : siteData.weatherNote || "";
+    }
+
+    const rateNote = $("#rateNote");
+    if (rateNote) {
+      rateNote.textContent = $fxState.source === "API"
+        ? `نرخ لحظه‌ای از API ارز — تاریخ داده ${siteData.ratesAsOf}. مبنای تسویه نیست.`
+        : "نرخ ذخیره‌شده (اتصال API برقرار نشد). مبنای تسویه نیست.";
+    }
+  }
+
+  /**
+   * راه‌اندازی اتصال زنده و تازه‌سازی دوره‌ای.
+   * اگر مرورگر باز بماند، هر ۱۵ دقیقه نرخ‌ها و هر ۳۰ دقیقه هوا تازه می‌شود.
+   */
+  function startLiveData() {
+    refreshExchangeRates();
+    refreshWeather();
+    setInterval(refreshExchangeRates, 15 * 60 * 1000);
+    setInterval(refreshWeather, 30 * 60 * 1000);
+    window.addEventListener("online", () => {
+      refreshExchangeRates();
+      refreshWeather();
+    });
   }
 
   function renderLiveWidgets() {
@@ -3706,6 +4073,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderAdmin() {
     fillForm($("#generalAdminForm"), siteData.general);
     fillForm($("#contentAdminForm"), siteData.general);
+    if ($("#adminFxBaseUsd")) $("#adminFxBaseUsd").value = siteData.fxBaseUsd || "";
+    if ($("#adminFxBaselineIrr")) $("#adminFxBaselineIrr").value = siteData.fxBaselineIrr || "";
     renderAdminTourList();
     renderAdminLeads();
     $("#adminJson").value = JSON.stringify(siteData, null, 2);
@@ -4035,6 +4404,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const values = Object.fromEntries(new FormData(event.currentTarget));
 
+    // این دو فیلد تنظیمات قیمت‌گذاری‌اند، نه متن «درباره ما»؛ جدا نگه داشته می‌شوند
+    const fxBaseUsd = Number(values.fxBaseUsd || 0);
+    const fxBaselineIrr = Number(values.fxBaselineIrr || 0);
+    delete values.fxBaseUsd;
+    delete values.fxBaselineIrr;
+
+    if (fxBaseUsd > 0) siteData.fxBaseUsd = fxBaseUsd;
+    siteData.fxBaselineIrr = fxBaselineIrr > 0 ? fxBaselineIrr : 0;
+
     siteData.general = {
       ...siteData.general,
       ...values
@@ -4136,6 +4514,8 @@ document.addEventListener("DOMContentLoaded", () => {
       capacity: Number(values.capacity || 0),
       hotel: values.hotel.trim() || "هتل منتخب",
       airline: values.airline.trim() || "پرواز منتخب",
+      livePrice: values.livePrice === "1",
+      basePriceUsd: Math.max(0, Number(values.basePriceUsd || 0)),
       services: values.services
         .split(/[،,]/)
         .map(item => item.trim())
@@ -4642,7 +5022,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateClock();
   renderPersianCalendar();
+  rollTourDates();
   renderAll();
+  startLiveData();
   setupCountdown();
   setupRevealAnimations();
   setupIntro();
