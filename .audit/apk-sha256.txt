@@ -1,2 +1,1 @@
 36a63efba1806d5b13c28076dac0c89dce5d345a581b2266fbd6208b22b82fac  work/apk/Domino_Royale_Latest.apk
-work/apk/Domino_Royale_Latest.apk: Android package (APK), with gradle app-metadata.properties
