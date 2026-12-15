@@ -1,0 +1,147 @@
+name: Domino Royal Audit (temporary)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Fetch and decompile Domino Royal APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout (for scripts)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Download APK from official mirror
+        run: |
+          set -e
+          mkdir -p work/apk work/out
+          curl -fL --retry 3 -o work/apk/Domino_Royale_Latest.apk "https://s1domroy.psdt.ir:8882/Domino_Royale_Latest.apk"
+          ls -lh work/apk
+          sha256sum work/apk/Domino_Royale_Latest.apk | tee work/apk/SHA256SUMS.txt
+          file work/apk/Domino_Royale_Latest.apk
+
+      - name: Inspect APK structure
+        run: |
+          set -e
+          APK=work/apk/Domino_Royale_Latest.apk
+          unzip -l "$APK" | head -120 > work/out/apk-top-files.txt || true
+          unzip -l "$APK" > work/out/apk-files.txt
+          {
+            echo "== Unity / IL2CPP / Mono markers =="
+            grep -Ei 'il2cpp|global-metadata|Assembly-CSharp|level[0-9]|assets/bin/Data|libunity' work/out/apk-files.txt | head -80 || true
+          } | tee work/out/apk-markers.txt
+          {
+            echo "== badging =="
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/aapt" dump badging "$APK" || true
+          } > work/out/apk-badging.txt 2>&1 || true
+          head -40 work/out/apk-badging.txt || true
+
+      - name: Extract key binaries
+        run: |
+          set -e
+          APK=work/apk/Domino_Royale_Latest.apk
+          mkdir -p work/extract
+          if unzip -l "$APK" | grep -q 'lib/arm64-v8a/libil2cpp.so'; then
+            unzip -o -j "$APK" 'lib/arm64-v8a/libil2cpp.so' 'assets/bin/Data/Managed/Metadata/global-metadata.dat' -d work/extract
+          fi
+          if unzip -l "$APK" | grep -q 'Assembly-CSharp.dll'; then
+            unzip -o -j "$APK" 'assets/bin/Data/Managed/Assembly-CSharp.dll' -d work/extract || true
+          fi
+          ls -lh work/extract || true
+
+      - name: Dump strings (so + metadata)
+        run: |
+          set -e
+          if [ -f work/extract/libil2cpp.so ]; then
+            strings -n 5 work/extract/libil2cpp.so | sort -u > work/out/strings-libil2cpp.txt || true
+          fi
+          if [ -f work/extract/global-metadata.dat ]; then
+            strings -n 5 work/extract/global-metadata.dat | sort -u > work/out/strings-global-metadata.txt || true
+          fi
+          if [ -f work/extract/Assembly-CSharp.dll ]; then
+            strings -n 5 work/extract/Assembly-CSharp.dll | sort -u > work/out/strings-assembly.txt || true
+          fi
+          wc -l work/out/strings-*.txt 2>/dev/null || true
+
+      - name: Download Il2CppDumper
+        run: |
+          set -e
+          mkdir -p work/tools/il2cppdumper
+          URL=$(curl -fsSL https://api.github.com/repos/Perfare/Il2CppDumper/releases/latest | jq -r '.assets[] | select(.name | test("net8.*\\.zip$|net6.*\\.zip$")) | .browser_download_url' | head -1)
+          echo "Il2CppDumper URL: $URL"
+          curl -fsSL --retry 3 -o work/tools/il2cppdumper.zip "$URL"
+          unzip -o work/tools/il2cppdumper.zip -d work/tools/il2cppdumper
+          ls -la work/tools/il2cppdumper
+          find work/tools/il2cppdumper -maxdepth 2 -type f | head -40
+
+      - name: Run Il2CppDumper
+        run: |
+          set -e
+          if [ -f work/extract/libil2cpp.so ] && [ -f work/extract/global-metadata.dat ]; then
+            mkdir -p work/il2cpp
+            DLL=$(find work/tools/il2cppdumper -name 'Il2CppDumper.dll' | head -1)
+            echo "Using $DLL"
+            set +e
+            dotnet "$DLL" work/extract/libil2cpp.so work/extract/global-metadata.dat work/il2cpp > work/out/il2cppdumper.log 2>&1
+            RC=$?
+            set -e
+            echo "Il2CppDumper exit code: $RC"
+            tail -40 work/out/il2cppdumper.log || true
+            ls -lh work/il2cpp || true
+          else
+            echo "No IL2CPP binaries found"
+          fi
+
+      - name: Unity assets inventory (UnityPy)
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check UnityPy==1.20.15 || true
+          python3 - <<'PY' > work/out/unity-assets.txt 2>&1 || true
+          import os, zipfile, json
+          apk = "work/apk/Domino_Royale_Latest.apk"
+          try:
+              import UnityPy
+          except Exception as e:
+              print("UnityPy import failed:", e); raise SystemExit(0)
+          try:
+              env = UnityPy.load(apk)
+              for obj in env.objects:
+                  try:
+                      print(obj.type.name, obj.path_id)
+                  except Exception:
+                      pass
+          except Exception as e:
+              print("UnityPy scan error:", e)
+          PY
+          head -50 work/out/unity-assets.txt || true
+          wc -l work/out/unity-assets.txt || true
+
+      - name: Keyword filtering of strings
+        run: |
+          set -e
+          if [ -f work/out/strings-libil2cpp.txt ]; then
+            grep -Eia 'random|dice|tas|roll|shuffle|seed|rng|probab|weight|chance|luck|shans|domino|tile|piece|deal|deck|board|map|puzzle|record|server|api\.|https?://|socket|photon|playfab|firebase|supabase|ws://|wss://' work/out/strings-libil2cpp.txt | head -3000 > work/out/strings-keywords.txt || true
+            wc -l work/out/strings-keywords.txt || true
+          fi
+
+      - name: Upload audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: domino-audit
+          retention-days: 1
+          if-no-files-found: warn
+          path: |
+            work/out
+            work/il2cpp
+            work/apk
