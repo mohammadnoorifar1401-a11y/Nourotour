@@ -6,6 +6,7 @@ on:
       - arena/498c221d-nourotour
     paths:
       - .github/workflows/domino-audit.yml
+      - .github/scripts/analyze_dump.py
   workflow_dispatch:
 
 permissions:
@@ -13,21 +14,19 @@ permissions:
 
 jobs:
   audit:
-    name: Dump IL2CPP and decompile Assembly-CSharp
+    name: Dump IL2CPP metadata v39
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Checkout (for scripts)
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Setup .NET
+      - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            7.0.x
-            8.0.x
+          dotnet-version: '8.0.x'
 
       - name: Download APK from official mirror
         run: |
@@ -37,110 +36,48 @@ jobs:
           sha256sum work/apk/Domino_Royale_Latest.apk | tee work/publish/audit/apk-sha256.txt
           unzip -o -j work/apk/Domino_Royale_Latest.apk 'lib/arm64-v8a/libil2cpp.so' 'assets/bin/Data/Managed/Metadata/global-metadata.dat' -d work/extract
           ls -lh work/extract
+          od -An -tx1 -N16 work/extract/global-metadata.dat
 
-      - name: Download tools
+      - name: Download Il2CppDumper fork (metadata v39 support)
         run: |
           set -e
-          mkdir -p work/tools/il2cppdumper work/tools/ilspy
-          curl -fsSL --retry 3 -o work/tools/il2cppdumper.zip "https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.46/Il2CppDumper-net7-v6.7.46.zip"
+          mkdir -p work/tools/il2cppdumper
+          curl -fsSL --retry 3 -o work/tools/il2cppdumper.zip "https://github.com/c01ns/Il2CppDumper/releases/download/v108.0/Il2CppDumper-net8.0.zip"
           unzip -o work/tools/il2cppdumper.zip -d work/tools/il2cppdumper
-          echo "--- il2cppdumper files"
-          find work/tools/il2cppdumper -maxdepth 2 -type f | head -30
-          curl -fsSL --retry 3 -o work/tools/ilspy.zip "https://github.com/icsharpcode/ILSpy/releases/download/v11.3/ILSpy_linux-x64_11.3.0.10298.zip"
-          unzip -o work/tools/ilspy.zip -d work/tools/ilspy
-          echo "--- ilspy files"
-          find work/tools/ilspy -maxdepth 3 -type f | head -60
-          curl -fsSL --retry 3 -o work/tools/cpp2il "https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.0.7/Cpp2IL-2022.0.7-Linux"
-          chmod +x work/tools/cpp2il
-          work/tools/cpp2il --version || true
+          find work/tools/il2cppdumper -maxdepth 2 -type f | head -40
 
-      - name: Run Il2CppDumper (net7)
+      - name: Run Il2CppDumper
         run: |
           set -e
           mkdir -p work/il2cpp
           DLL=$(find work/tools/il2cppdumper -name 'Il2CppDumper.dll' | head -1)
           echo "Using $DLL"
           set +e
-          dotnet "$DLL" work/extract/libil2cpp.so work/extract/global-metadata.dat work/il2cpp > work/out/il2cppdumper.log 2>&1
+          timeout 1200 dotnet "$DLL" work/extract/libil2cpp.so work/extract/global-metadata.dat work/il2cpp < /dev/null > work/out/il2cppdumper.log 2>&1
           RC=$?
           set -e
           echo "Il2CppDumper exit code: $RC"
-          tail -40 work/out/il2cppdumper.log || true
+          tail -30 work/out/il2cppdumper.log || true
           ls -lh work/il2cpp || true
 
-      - name: Run Cpp2IL
-        run: |
-          set -e
-          mkdir -p work/cpp2il
-          set +e
-          work/tools/cpp2il --force-binary-path work/extract/libil2cpp.so --force-metadata-path work/extract/global-metadata.dat --output-to work/cpp2il --output-as dll --disable-registration-prompts > work/out/cpp2il.log 2>&1
-          RC=$?
-          set -e
-          echo "Cpp2IL exit code: $RC"
-          tail -40 work/out/cpp2il.log || true
-          find work/cpp2il -maxdepth 3 -type f | head -60 || true
-          ls -lh work/cpp2il || true
-
-      - name: Decompile with ILSpy
-        run: |
-          set -e
-          if [ ! -d work/cpp2il ]; then echo "no cpp2il output"; exit 0; fi
-          CMD=$(find work/tools/ilspy -iname 'ilspycmd.dll' | head -1)
-          echo "ilspycmd: $CMD"
-          mkdir -p work/decompiled
-          TARGET=$(find work/cpp2il -iname 'Assembly-CSharp.dll' | head -1)
-          echo "target: $TARGET"
-          if [ -n "$CMD" ] && [ -n "$TARGET" ]; then
-            set +e
-            dotnet "$CMD" -p -o work/decompiled "$TARGET" > work/out/ilspy.log 2>&1
-            echo "ilspy exit $?"
-            set -e
-            tail -20 work/out/ilspy.log || true
-            find work/decompiled -type f | head -40 || true
-          fi
-
-      - name: Publish selected results
+      - name: Analyze dump
         run: |
           set -e
           OUT=work/publish/audit
           mkdir -p "$OUT"
-          # Il2CppDumper outputs
-          for f in dump.cs script.json stringliteral.json il2cpp.h; do
+          if [ -f work/il2cpp/dump.cs ]; then
+            cp work/il2cpp/dump.cs work/out/dump.cs
+            ls -lh work/il2cpp
+            python3 .github/scripts/analyze_dump.py
+          else
+            echo "no dump.cs"
+          fi
+          for f in script.json stringliteral.json il2cpp.h; do
             if [ -f "work/il2cpp/$f" ]; then
               gzip -9 -c "work/il2cpp/$f" > "$OUT/il2cpp-$f.gz"
             fi
           done
-          # Extract Assembly-CSharp and interesting namespaces from dump.cs
-          if [ -f work/il2cpp/dump.cs ]; then
-            python3 - <<'PY'
-          import re, gzip, os
-          src = open('work/il2cpp/dump.cs', encoding='utf-8', errors='replace').read()
-          # split into type blocks by "// Namespace:" headers
-          blocks = re.split(r'(?=// Namespace: )', src)
-          print("total blocks", len(blocks))
-          out = []
-          names = []
-          for b in blocks:
-              m = re.search(r'^// Namespace: (.*)$', b, re.M)
-              ns = m.group(1).strip() if m else ''
-              if ns == '' or ns.startswith('Assets.') or 'Paeezan' in ns or 'Battleship' in ns.lower() or 'Game' in ns:
-                  out.append(b)
-              names.append(ns)
-          joined = ''.join(out)
-          with gzip.open('work/publish/audit/dump-csharp-relevant.cs.gz', 'wt', encoding='utf-8') as f:
-              f.write(joined)
-          print("relevant chars", len(joined), "of", len(src))
-          from collections import Counter
-          for k, v in Counter(names).most_common(60):
-              print(v, k)
-          PY
-          fi
-          # Decompiled C# (if available)
-          if [ -d work/decompiled ]; then
-            tar -C work -czf "$OUT/decompiled-assembly-csharp.tar.gz" decompiled 2>/dev/null || true
-          fi
-          # Cpp2IL logs and outputs listing
-          cp work/out/*.log "$OUT/" 2>/dev/null || true
+          cp work/out/il2cppdumper.log "$OUT/" 2>/dev/null || true
           ls -lh "$OUT"
 
       - name: Publish to branch
@@ -149,15 +86,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin arena/498c221d-nourotour || true
-          git checkout -B audit-pub FETCH_HEAD || git checkout -B audit-pub
-          git rm -r --cached .audit >/dev/null 2>&1 || true
+          git checkout -B audit-pub FETCH_HEAD
           rm -rf .audit
           mkdir -p .audit
           cp -r work/publish/audit/* .audit/
           du -sh .audit
           ls -lh .audit
           git add -f .audit
-          git commit -m "chore: publish domino il2cpp audit data [skip ci]" || true
+          git commit -m "chore: publish domino il2cpp dump [skip ci]" || true
           git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/arena/498c221d-nourotour
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
