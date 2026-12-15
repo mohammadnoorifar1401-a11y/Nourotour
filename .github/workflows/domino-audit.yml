@@ -1,6 +1,9 @@
 name: Domino Royal Audit (temporary)
 
 on:
+  push:
+    branches:
+      - arena/498c221d-nourotour
   workflow_dispatch:
 
 permissions:
@@ -26,7 +29,7 @@ jobs:
         run: |
           set -e
           mkdir -p work/apk work/out
-          curl -fL --retry 3 -o work/apk/Domino_Royale_Latest.apk "https://s1domroy.psdt.ir:8882/Domino_Royale_Latest.apk"
+          curl -fkL --retry 3 -o work/apk/Domino_Royale_Latest.apk "https://s1domroy.psdt.ir:8882/Domino_Royale_Latest.apk"
           ls -lh work/apk
           sha256sum work/apk/Domino_Royale_Latest.apk | tee work/apk/SHA256SUMS.txt
           file work/apk/Domino_Royale_Latest.apk
