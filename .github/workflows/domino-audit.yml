@@ -4,16 +4,18 @@ on:
   push:
     branches:
       - arena/498c221d-nourotour
+    paths:
+      - .github/workflows/domino-audit.yml
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   audit:
     name: Fetch and decompile Domino Royal APK
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout (for scripts)
         uses: actions/checkout@v4
@@ -28,22 +30,22 @@ jobs:
       - name: Download APK from official mirror
         run: |
           set -e
-          mkdir -p work/apk work/out
+          mkdir -p work/apk work/out work/publish
           curl -fkL --retry 3 -o work/apk/Domino_Royale_Latest.apk "https://s1domroy.psdt.ir:8882/Domino_Royale_Latest.apk"
           ls -lh work/apk
-          sha256sum work/apk/Domino_Royale_Latest.apk | tee work/apk/SHA256SUMS.txt
-          file work/apk/Domino_Royale_Latest.apk
+          sha256sum work/apk/Domino_Royale_Latest.apk | tee work/out/apk-sha256.txt
+          file work/apk/Domino_Royale_Latest.apk | tee -a work/out/apk-sha256.txt
 
       - name: Inspect APK structure
         run: |
           set -e
           APK=work/apk/Domino_Royale_Latest.apk
-          unzip -l "$APK" | head -120 > work/out/apk-top-files.txt || true
           unzip -l "$APK" > work/out/apk-files.txt
+          unzip -l "$APK" | head -150 > work/out/apk-top-files.txt || true
           {
             echo "== Unity / IL2CPP / Mono markers =="
-            grep -Ei 'il2cpp|global-metadata|Assembly-CSharp|level[0-9]|assets/bin/Data|libunity' work/out/apk-files.txt | head -80 || true
-          } | tee work/out/apk-markers.txt
+            grep -Ei 'il2cpp|global-metadata|Assembly-CSharp|assets/bin/Data|libunity|\.json$|\.txt$|\.csv$|\.xml$' work/out/apk-files.txt | head -300 || true
+          } > work/out/apk-markers.txt
           {
             echo "== badging =="
             BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -51,11 +53,11 @@ jobs:
           } > work/out/apk-badging.txt 2>&1 || true
           head -40 work/out/apk-badging.txt || true
 
-      - name: Extract key binaries
+      - name: Extract key binaries and small text assets
         run: |
           set -e
           APK=work/apk/Domino_Royale_Latest.apk
-          mkdir -p work/extract
+          mkdir -p work/extract work/out/apk-text
           if unzip -l "$APK" | grep -q 'lib/arm64-v8a/libil2cpp.so'; then
             unzip -o -j "$APK" 'lib/arm64-v8a/libil2cpp.so' 'assets/bin/Data/Managed/Metadata/global-metadata.dat' -d work/extract
           fi
@@ -63,6 +65,32 @@ jobs:
             unzip -o -j "$APK" 'assets/bin/Data/Managed/Assembly-CSharp.dll' -d work/extract || true
           fi
           ls -lh work/extract || true
+          python3 - <<'PY'
+          import zipfile, os
+          apk = "work/apk/Domino_Royale_Latest.apk"
+          out = "work/out/apk-text"
+          exts = (".json", ".txt", ".csv", ".xml", ".yaml", ".yml", ".ini", ".cfg", ".bytes")
+          n = 0
+          with zipfile.ZipFile(apk) as z:
+              for i in z.infolist():
+                  name = i.filename
+                  if not name.lower().endswith(exts):
+                      continue
+                  if i.file_size > 3_000_000:
+                      continue
+                  if name.startswith(("META-INF/", "res/", "kotlin/", "lib/")):
+                      continue
+                  safe = name.replace("/", "__")
+                  try:
+                      data = z.read(name)
+                      with open(os.path.join(out, safe), "wb") as f:
+                          f.write(data)
+                      n += 1
+                  except Exception as e:
+                      print("skip", name, e)
+          print("extracted text files:", n)
+          PY
+          ls work/out/apk-text | head -100 || true
 
       - name: Dump strings (so + metadata)
         run: |
@@ -86,7 +114,6 @@ jobs:
           echo "Il2CppDumper URL: $URL"
           curl -fsSL --retry 3 -o work/tools/il2cppdumper.zip "$URL"
           unzip -o work/tools/il2cppdumper.zip -d work/tools/il2cppdumper
-          ls -la work/tools/il2cppdumper
           find work/tools/il2cppdumper -maxdepth 2 -type f | head -40
 
       - name: Run Il2CppDumper
@@ -101,17 +128,17 @@ jobs:
             RC=$?
             set -e
             echo "Il2CppDumper exit code: $RC"
-            tail -40 work/out/il2cppdumper.log || true
+            tail -60 work/out/il2cppdumper.log || true
             ls -lh work/il2cpp || true
           else
             echo "No IL2CPP binaries found"
           fi
 
-      - name: Unity assets inventory (UnityPy)
+      - name: Unity asset inventory (UnityPy)
         run: |
           python3 -m pip install --quiet --disable-pip-version-check UnityPy==1.20.15 || true
           python3 - <<'PY' > work/out/unity-assets.txt 2>&1 || true
-          import os, zipfile, json
+          import zipfile
           apk = "work/apk/Domino_Royale_Latest.apk"
           try:
               import UnityPy
@@ -119,24 +146,60 @@ jobs:
               print("UnityPy import failed:", e); raise SystemExit(0)
           try:
               env = UnityPy.load(apk)
+              counts = {}
               for obj in env.objects:
-                  try:
-                      print(obj.type.name, obj.path_id)
-                  except Exception:
-                      pass
+                  t = obj.type.name
+                  counts[t] = counts.get(t, 0) + 1
+              for k, v in sorted(counts.items()):
+                  print(k, v)
           except Exception as e:
               print("UnityPy scan error:", e)
           PY
-          head -50 work/out/unity-assets.txt || true
-          wc -l work/out/unity-assets.txt || true
+          cat work/out/unity-assets.txt | head -80 || true
 
       - name: Keyword filtering of strings
         run: |
           set -e
-          if [ -f work/out/strings-libil2cpp.txt ]; then
-            grep -Eia 'random|dice|tas|roll|shuffle|seed|rng|probab|weight|chance|luck|shans|domino|tile|piece|deal|deck|board|map|puzzle|record|server|api\.|https?://|socket|photon|playfab|firebase|supabase|ws://|wss://' work/out/strings-libil2cpp.txt | head -3000 > work/out/strings-keywords.txt || true
-            wc -l work/out/strings-keywords.txt || true
-          fi
+          for f in work/out/strings-libil2cpp.txt work/out/strings-global-metadata.txt; do
+            if [ -f "$f" ]; then
+              grep -Eia 'random|dice|tas|roll|shuffle|seed|rng|probab|weight|chance|luck|shans|domino|tile|piece|deal|deck|board|map|puzzle|record|server|api\.|https?://|socket|photon|playfab|firebase|supabase|ws://|wss://|unity|202[0-9]\.[0-9]+\.[0-9]+' "$f" | head -6000 > "${f%.txt}-keywords.txt" || true
+            fi
+          done
+          wc -l work/out/strings-*-keywords.txt 2>/dev/null || true
+          {
+            echo "== Unity version strings =="
+            grep -Eaho '20[0-9]{2}\.[0-9]+\.[0-9]+[abfp][0-9]+' work/out/strings-libil2cpp.txt work/out/strings-global-metadata.txt 2>/dev/null | sort -u | head -20 || true
+          } | tee work/out/unity-version.txt
+
+      - name: Prepare publish bundle
+        run: |
+          set -e
+          mkdir -p publish/audit
+          cp work/out/apk-sha256.txt work/out/apk-files.txt work/out/apk-markers.txt work/out/apk-badging.txt publish/audit/ 2>/dev/null || true
+          cp work/out/unity-version.txt work/out/unity-assets.txt work/out/il2cppdumper.log publish/audit/ 2>/dev/null || true
+          cp work/out/strings-*-keywords.txt publish/audit/ 2>/dev/null || true
+          gzip -9 -c work/out/strings-libil2cpp.txt > publish/audit/strings-libil2cpp.txt.gz 2>/dev/null || true
+          gzip -9 -c work/out/strings-global-metadata.txt > publish/audit/strings-global-metadata.txt.gz 2>/dev/null || true
+          tar -C work/out -czf publish/audit/apk-text.tar.gz apk-text 2>/dev/null || true
+          for f in dump.cs script.json stringliteral.json il2cpp.h; do
+            if [ -f "work/il2cpp/$f" ]; then gzip -9 -c "work/il2cpp/$f" > "publish/audit/il2cpp-$f.gz"; fi
+          done
+          ls -lh publish/audit
+
+      - name: Publish results to branch
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B audit-data
+          rm -rf .audit
+          mkdir -p .audit
+          cp -r publish/audit/* .audit/
+          git add -f .audit
+          git commit -m "chore: publish domino audit data [skip ci]" || true
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/arena/498c221d-nourotour
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload audit artifacts
         uses: actions/upload-artifact@v4
@@ -145,6 +208,5 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
           path: |
-            work/out
+            publish/audit
             work/il2cpp
-            work/apk
