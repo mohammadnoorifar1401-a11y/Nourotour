@@ -7,6 +7,10 @@ on:
     paths:
       - .github/workflows/domino-audit.yml
       - .github/scripts/analyze_dump.py
+      - .github/scripts/make_targets.py
+      - .github/scripts/disasm_targets.py
+      - .github/scripts/find_callers.py
+      - .github/scripts/DecompileSelected.java
   workflow_dispatch:
 
 permissions:
@@ -14,9 +18,9 @@ permissions:
 
 jobs:
   audit:
-    name: Dump IL2CPP metadata v39
+    name: Dump IL2CPP metadata v39 + disasm/decompile RNG
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,6 +31,19 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+
+      - name: Setup Java 21 (for Ghidra)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install python deps
+        run: |
+          set -e
+          python3 -m venv work/venv
+          work/venv/bin/pip install --quiet capstone pyelftools
+          work/venv/bin/python -c "import capstone, elftools; print('capstone', capstone.__version__)"
 
       - name: Download APK from official mirror
         run: |
@@ -80,9 +97,58 @@ jobs:
           cp work/out/il2cppdumper.log "$OUT/" 2>/dev/null || true
           ls -lh "$OUT"
 
+      - name: Make target list for disassembly/decompilation
+        run: |
+          set -e
+          python3 .github/scripts/make_targets.py work/il2cpp/script.json work/out/targets.txt
+          wc -l work/out/targets.txt
+          head -30 work/out/targets.txt
+
+      - name: Disassemble selected methods (capstone)
+        run: |
+          set -e
+          work/venv/bin/python .github/scripts/disasm_targets.py work/extract/libil2cpp.so work/il2cpp/script.json work/out/targets.txt work/publish/audit/il2cpp-disasm-selected.txt.gz
+          ls -lh work/publish/audit/il2cpp-disasm-selected.txt.gz
+
+      - name: Find callers of RNG/roll methods (BL scan)
+        run: |
+          set -e
+          work/venv/bin/python .github/scripts/find_callers.py work/extract/libil2cpp.so work/il2cpp/script.json work/publish/audit/il2cpp-callers.txt.gz
+          ls -lh work/publish/audit/il2cpp-callers.txt.gz
+
+      - name: Download Ghidra
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p work/ghidra
+          curl -fL --retry 3 -o work/ghidra/ghidra.zip "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip"
+          unzip -q -o work/ghidra/ghidra.zip -d work/ghidra
+          ls -d work/ghidra/ghidra_*_PUBLIC
+
+      - name: Decompile selected methods with Ghidra (headless)
+        continue-on-error: true
+        run: |
+          set -e
+          GH=$(ls -d work/ghidra/ghidra_*_PUBLIC | head -1)
+          echo "Ghidra at $GH"
+          mkdir -p work/ghproj
+          export MAXMEM=12G
+          timeout 2400 "$GH/support/analyzeHeadless" work/ghproj proj \
+            -import work/extract/libil2cpp.so \
+            -analysisTimeoutPerFile 1200 \
+            -scriptPath "$PWD/.github/scripts" \
+            -postScript DecompileSelected.java "$PWD/work/out/targets.txt" "$PWD/work/out/ghidra-decompiled.txt" \
+            > work/out/ghidra.log 2>&1 || echo "ghidra rc=$?"
+          tail -30 work/out/ghidra.log || true
+          if [ -f work/out/ghidra-decompiled.txt ]; then
+            gzip -9 -c work/out/ghidra-decompiled.txt > work/publish/audit/il2cpp-ghidra-selected.txt.gz
+            ls -lh work/publish/audit/il2cpp-ghidra-selected.txt.gz
+          fi
+
       - name: Publish to branch
         run: |
           set -e
+          gzip -9 -c work/out/targets.txt > work/publish/audit/targets.txt.gz
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin arena/498c221d-nourotour || true
