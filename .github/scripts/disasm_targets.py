@@ -8,8 +8,11 @@ import gzip
 import json
 import sys
 
-from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM, CS_GRP_CALL, CS_GRP_JUMP
-from capstone.arm64 import ARM64_OP_IMM
+from capstone import Cs, CS_GRP_CALL, CS_GRP_JUMP
+try:
+    from capstone import CS_ARCH_ARM64, CS_MODE_ARM
+except ImportError:  # capstone 4.x
+    from capstone.arm64 import CS_ARCH_ARM64, CS_MODE_ARM
 from elftools.elf.elffile import ELFFile
 
 SO_PATH, SCRIPT_JSON, TARGETS_TXT, OUT_PATH = sys.argv[1:5]
@@ -74,6 +77,7 @@ def nearest_name(va):
 
 
 md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
+md.detail = True
 out = []
 for va, name in targets:
     off = va_to_off(va)
@@ -89,13 +93,16 @@ for va, name in targets:
     code = raw[off:off + size]
     for ins in md.disasm(code, va):
         line = '  0x%08X  %-10s %s' % (ins.address, ins.mnemonic, ins.op_str)
-        if ins.group(CS_GRP_CALL) or ins.group(CS_GRP_JUMP):
-            for op in ins.operands:
-                if op.type == ARM64_OP_IMM:
-                    tgt = op.imm
-                    nm = addr2name.get(tgt) or nearest_name(tgt)
-                    if nm:
-                        line += '   ; -> %s' % nm
+        try:
+            if ins.group(CS_GRP_CALL) or ins.group(CS_GRP_JUMP):
+                for op in ins.operands:
+                    if op.type == 2:  # ARM64_OP_IMM
+                        tgt = op.imm
+                        nm = addr2name.get(tgt) or nearest_name(tgt)
+                        if nm:
+                            line += '   ; -> %s' % nm
+        except Exception as e:
+            pass
         out.append(line)
 
 with gzip.open(OUT_PATH, 'wt', encoding='utf-8') as f:
